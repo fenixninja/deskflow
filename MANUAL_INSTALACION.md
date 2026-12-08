@@ -119,18 +119,25 @@ Deskflow usa por defecto el puerto **24800 (TCP)**.
 
 ### Desde interfaz gráfica (UI)
 ```bash
-deskflow-gui
+deskflow
+# Si compilaste con Qt 6.8 en ~/Qt (requiere: sudo apt install -y libxcb-cursor0):
+# LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib DISPLAY=:0 ~/.local/bin/deskflow
 ```
 * **Servidor:** Selecciona **Server**, pulsa **Configure server** y organiza las pantallas según su posición física.
 * **Cliente:** Selecciona **Client**, introduce la **IP del servidor** y pulsa **Start**.
 
-### Desde terminal (sin interfaz gráfica)
-* **Como Servidor:**
+### Modo *headless* (sin interfaz gráfica, `deskflow-core`)
+`deskflow-core` permite ejecutar Deskflow sin ventana gráfica (ideal para servidores o sesiones sin UI). En Deskflow 1.27 utiliza dos archivos en `~/.config/Deskflow/`:
+* **`Deskflow.conf`:** ajustes generales y definición de equipos (`[core]`, `[computer_<nombre>]`).
+* **`deskflow-server.conf`:** enlaces entre pantallas (`section: links`) y opciones (`section: options`).
+
+* **Como Servidor (headless con X11):**
   ```bash
-  deskflow-core server -f -c /ruta/a/tu/deskflow.conf
+  # Si compilaste con Qt 6.8 en ~/Qt y no tienes libxcb-cursor0, usa QT_QPA_PLATFORM=offscreen:
+  LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib QT_QPA_PLATFORM=offscreen DISPLAY=:0 ~/.local/bin/deskflow-core server
   ```
 * **Como Cliente:**
   ```bash
-  deskflow-core client -f <IP_DEL_SERVIDOR>
+  deskflow-core client -s ~/.config/Deskflow/Deskflow.conf
   ```
-*(Quita `-f` si no quieres verlo en primer plano; usa `deskflow-core --help` para ver todas las opciones).*
+*(Usa `deskflow-core --help` para ver todas las opciones; recuerda no ejecutar a la vez la UI y el servidor headless en el mismo puerto `24800`).*

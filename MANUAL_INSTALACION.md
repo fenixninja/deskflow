@@ -22,16 +22,35 @@ sudo apt install -y \
   git cmake build-essential ninja-build \
   qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
   libssl-dev libx11-dev libxtst-dev libxinerama-dev libxrandr-dev \
-  libxi-dev libxkbcommon-dev libxkbcommon-x11-dev
+  libxi-dev libxkbcommon-dev libxkbcommon-x11-dev \
+  libxkbregistry-dev libxkbfile-dev libsm-dev libice-dev
 ```
+
+> **Notas y problemas conocidos en Ubuntu 24.04 (`noble`):**
+> * **`xkbregistry` / `xkbfile` / `SM;ICE`:** `src/lib/platform/CMakeLists.txt` requiere `libxkbregistry-dev` (incluido arriba).
+> * **Versión de Qt 6 (`>= 6.7.0`):** Ubuntu 24.04 incluye Qt `6.4.2` en `apt`, pero Deskflow 1.27 requiere Qt `6.7.0` o superior (usa APIs como `QList::indexOf(..., Qt::CaseSensitivity)`). Si `cmake` falla por la versión de Qt, puedes instalar Qt 6.8.3 en tu carpeta de usuario con `aqtinstall`:
+>   ```bash
+>   python3 -m venv --without-pip /tmp/aqt-venv
+>   curl -sS https://bootstrap.pypa.io/get-pip.py | /tmp/aqt-venv/bin/python3
+>   /tmp/aqt-venv/bin/pip install aqtinstall
+>   /tmp/aqt-venv/bin/aqt install-qt linux desktop 6.8.3 linux_gcc_64 -O ~/Qt
+>   ```
+>   Y después pasar `-DCMAKE_PREFIX_PATH=~/Qt/6.8.3/gcc_64` a `cmake`.
+> * **`libei >= 1.3` y `libportal >= 0.9.1` (Wayland):** Ubuntu 24.04 incluye `libei 1.2.1` y `libportal 0.7.1`. Si estás usando sesión **X11** y no necesitas captura Wayland, en `src/lib/platform/CMakeLists.txt` quita `REQUIRED` de `pkg_check_modules(LIBEI ...)` y `pkg_check_modules(LIBPORTAL ...)` y condiciona `target_compile_definitions(platform PUBLIC WINAPI_LIBEI ...)` a `if(LIBEI_FOUND)` / `if(LIBPORTAL_FOUND)`.
 
 ### 2.2. Compilar e instalar
 ```bash
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
+# Si usas Qt instalado con aqtinstall:
+# cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DCMAKE_PREFIX_PATH=~/Qt/6.8.3/gcc_64
 cmake --build build -j$(nproc)
 sudo cmake --install build
 ```
-Los binarios (`deskflow-gui`, `deskflow-core`, `deskflow-daemon`) se instalarán en `/usr/local/bin/`.
+Los binarios (`deskflow-core`, `deskflow`) se instalarán en `/usr/local/bin/` (o en `~/.local/bin/` si pasas `-DCMAKE_INSTALL_PREFIX=~/.local` para instalar sin `sudo`).
+Si compilaste con Qt en `~/Qt/6.8.3/gcc_64` y falta `libxcb-cursor0`, ejecuta el servidor headless con:
+```bash
+LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib QT_QPA_PLATFORM=offscreen DISPLAY=:0 ~/.local/bin/deskflow-core server
+```
 
 ### 2.3. Inicio automático tras reinicio (Lubuntu / LXQt)
 ```bash

@@ -118,13 +118,32 @@ Deskflow usa por defecto el puerto **24800 (TCP)**.
 ## 6. Ejecución
 
 ### Desde interfaz gráfica (UI)
+Si compilaste con Qt 6.8 en `~/Qt`, primero instala `libxcb-cursor0` (una sola vez):
 ```bash
-deskflow
-# Si compilaste con Qt 6.8 en ~/Qt (requiere: sudo apt install -y libxcb-cursor0):
-# LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib DISPLAY=:0 ~/.local/bin/deskflow
+sudo apt install -y libxcb-cursor0
 ```
+Luego abre la aplicación gráfica:
+```bash
+LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib DISPLAY=:0 ~/.local/bin/deskflow
+```
+*(Si instalaste en `/usr/local/bin` con Qt del sistema, basta con `deskflow`).*
+
 * **Servidor:** Selecciona **Server**, pulsa **Configure server** y organiza las pantallas según su posición física.
 * **Cliente:** Selecciona **Client**, introduce la **IP del servidor** y pulsa **Start**.
+
+### Alternar entre modo *headless* y modo visual (UI)
+Ambos modos comparten la misma configuración en `~/.config/Deskflow/` (`Deskflow.conf` y `deskflow-server.conf`), pero **no pueden ejecutarse a la vez** porque usan el puerto `24800`:
+
+* **Pasar de *headless* a visual (UI):**
+  ```bash
+  pkill -f deskflow-core
+  LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib DISPLAY=:0 ~/.local/bin/deskflow
+  ```
+* **Pasar de visual (UI) a *headless*:**
+  Cierra la ventana de `deskflow` y lanza el servidor en segundo plano:
+  ```bash
+  LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib QT_QPA_PLATFORM=offscreen DISPLAY=:0 ~/.local/bin/deskflow-core server &
+  ```
 
 ### Modo *headless* (sin interfaz gráfica, `deskflow-core`)
 `deskflow-core` permite ejecutar Deskflow sin ventana gráfica (ideal para servidores o sesiones sin UI). En Deskflow 1.27 utiliza dos archivos en `~/.config/Deskflow/`:

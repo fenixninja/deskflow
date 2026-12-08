@@ -141,3 +141,22 @@ deskflow
   deskflow-core client -s ~/.config/Deskflow/Deskflow.conf
   ```
 *(Usa `deskflow-core --help` para ver todas las opciones; recuerda no ejecutar a la vez la UI y el servidor headless en el mismo puerto `24800`).*
+
+#### Configurar posición de pantallas (modo *headless*)
+Para que el ratón y el teclado pasen de un equipo a otro al llegar al borde de la pantalla:
+
+1. **Declara el cliente** en `~/.config/Deskflow/Deskflow.conf` (el nombre debe coincidir con el `computerName` del PC cliente):
+   ```ini
+   [computer_mi-portatil]
+   name=mi-portatil
+   ```
+2. **Enlaza las pantallas en ambos sentidos** (`left`, `right`, `up` o `down`) en `~/.config/Deskflow/deskflow-server.conf`:
+   ```text
+   section: links
+   	mi-servidor:
+   		right = mi-portatil
+   	mi-portatil:
+   		left = mi-servidor
+   end
+   ```
+3. **Reinicia `deskflow-core server`** para aplicar los cambios y conecta el cliente a la IP del servidor (puerto `24800`).

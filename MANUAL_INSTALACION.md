@@ -128,6 +128,12 @@ LD_LIBRARY_PATH=~/Qt/6.8.3/gcc_64/lib DISPLAY=:0 ~/.local/bin/deskflow
 ```
 *(Si instalaste en `/usr/local/bin` con Qt del sistema, basta con `deskflow`).*
 
+* **Acceso directo en el menú (Lubuntu / LXQt):** `cmake --install` crea `~/.local/share/applications/org.deskflow.deskflow.desktop`. Si compilaste con Qt 6.8 en `~/Qt`, cambia `Exec=` a:
+  ```ini
+  Exec=env LD_LIBRARY_PATH=/home/<usuario>/Qt/6.8.3/gcc_64/lib /home/<usuario>/.local/bin/deskflow
+  ```
+  *(Y si `~/.local/share/applications` acaba de crearse, reinicia el panel con `pkill lxqt-panel && DISPLAY=:0 nohup lxqt-panel >/dev/null 2>&1 &` para verlo en **Accesorios**).*
+
 * **Servidor:** Selecciona **Server**, pulsa **Configure server** y organiza las pantallas según su posición física.
 * **Cliente:** Selecciona **Client**, introduce la **IP del servidor** y pulsa **Start**.
 
@@ -195,4 +201,4 @@ Con muchos equipos conviene organizarlos en **cuadrícula 2D** (`left`, `right`,
 +------------------+     +------------------+     +------------------+     +------------------+     +------------------+
 ```
 
-*(Consejo: en `section: options` de `deskflow-server.conf` puedes usar `switchDelay = 250` o `switchDoubleTap = 250` para evitar saltos accidentales al tocar un borde, o configurar **hotkeys** para saltar directamente a un PC concreto).*
+*(Consejo: en `section: options` de `deskflow-server.conf` puedes usar `switchDelay = 250` o `switchDoubleTap = 250` para evitar saltos accidentales al tocar un borde. Si prefieres cambiar de PC sin mover el ratón por los bordes, usa **hotkeys** como `switchToScreen` / `switchInDirection` desde *Configure server → Hotkeys*, o bloquea los bordes con `Scroll Lock`).*

@@ -160,3 +160,20 @@ Para que el ratón y el teclado pasen de un equipo a otro al llegar al borde de 
    end
    ```
 3. **Reinicia `deskflow-core server`** para aplicar los cambios y conecta el cliente a la IP del servidor (puerto `24800`).
+
+#### Ejemplo de topología con varios PCs (ej. 10 equipos en cuadrícula 2×5)
+Con muchos equipos conviene organizarlos en **cuadrícula 2D** (`left`, `right`, `up`, `down`) en lugar de una sola fila larga; todos los clientes se conectan a la misma IP del servidor (puerto `24800`):
+
+```text
++------------------+     +------------------+     +------------------+     +------------------+     +------------------+
+|  pc-01 (SERVER)  | <-> |      pc-02       | <-> |      pc-03       | <-> |      pc-04       | <-> |      pc-05       |
++------------------+     +------------------+     +------------------+     +------------------+     +------------------+
+         ^                        ^                        ^                        ^                        ^
+         | up / down              | up / down              | up / down              | up / down              | up / down
+         v                        v                        v                        v                        v
++------------------+     +------------------+     +------------------+     +------------------+     +------------------+
+|      pc-06       | <-> |      pc-07       | <-> |      pc-08       | <-> |      pc-09       | <-> |      pc-10       |
++------------------+     +------------------+     +------------------+     +------------------+     +------------------+
+```
+
+*(Consejo: en `section: options` de `deskflow-server.conf` puedes usar `switchDelay = 250` o `switchDoubleTap = 250` para evitar saltos accidentales al tocar un borde, o configurar **hotkeys** para saltar directamente a un PC concreto).*
